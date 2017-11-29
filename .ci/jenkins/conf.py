@@ -3,6 +3,7 @@ import os
 import platform
 from contextlib import contextmanager
 
+
 winpylocation = {"py27": "C:\\Python27\\python.exe",
                  "py34": "C:\\Python34\\python.exe",
                  "py36": "C:\\Python36\\python.exe"}
