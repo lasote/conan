@@ -2,12 +2,13 @@ import json
 import os
 
 from conans.client.graph.graph import RECIPE_CONSUMER, RECIPE_VIRTUAL
+from conans.client.graph.graph import RECIPE_EDITABLE
 from conans.client.printer import Printer
 from conans.model.ref import ConanFileReference, PackageReference
 from conans.search.binary_html_table import html_binary_graph
 from conans.unicode import get_cwd
 from conans.util.files import save
-from conans.client.graph.graph import RECIPE_EDITABLE
+from conans.util.dates import datetime_to_str
 
 
 class CommandOutputer(object):
@@ -116,6 +117,19 @@ class CommandOutputer(object):
             printer = Printer(self.user_io.out)
             printer.print_search_packages(search_info, reference, packages_query,
                                           outdated=outdated)
+
+    def print_revisions(self, reference, revisions, remote_name=None):
+        remote_test = " at remote '%s'" % remote_name if remote_name else ""
+        self.user_io.out.info("Revisions for '%s'%s:" % (reference, remote_test))
+
+        def dt_str(dt):
+            if not dt:
+                return "No time"
+            else:
+                return datetime_to_str(dt)
+
+        lines = ["%s (%s)" % (r["revision"], dt_str(r["time"])) for r in revisions]
+        self.user_io.out.writeln("\n".join(lines))
 
     def print_dir_list(self, list_files, path, raw):
         if not raw:

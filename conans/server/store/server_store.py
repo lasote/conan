@@ -196,9 +196,16 @@ class ServerStore(SimplePaths):
         return self._get_latest_revision(rev_file_path)
 
     def get_recipe_revisions(self, ref):
+        """Returns a RevisionList"""
+        if ref.revision:
+            tmp = RevisionList()
+            tmp.add_revision(ref.revision)
+            return tmp
         rev_file_path = self._recipe_revisions_file(ref)
-        return [ref.copy_with_rev(rev.revision)
-                for rev in self._get_revisions(rev_file_path).items()]
+        revs = self._get_revisions(rev_file_path)
+        if not revs:
+            return []
+        return revs
 
     def get_latest_package_reference(self, pref):
         assert(isinstance(pref, PackageReference))
@@ -249,10 +256,16 @@ class ServerStore(SimplePaths):
                                          lock_file=rev_file_path + ".lock")
 
     def get_package_revisions(self, pref):
+        """Returns a RevisionList"""
         assert pref.ref.revision is not None
+        if pref.revision:
+            tmp = RevisionList()
+            tmp.add_revision(pref.revision)
+            return tmp
+
         tmp = self._package_revisions_file(pref)
         ret = self._get_revisions(tmp)
-        return ret.items()
+        return ret
 
     def _get_revisions(self, rev_file_path):
         if self._storage_adapter.path_exists(rev_file_path):
@@ -327,7 +340,7 @@ class ServerStore(SimplePaths):
 
         latest_p = self.get_last_package_revision(ret)
         if not latest_p:
-            raise NotFoundException("Package not found: '%s'" % str(pref))
+            raise NotFoundException("Package not found: '%s'" % pref.full_repr())
 
         return ret.copy_with_revs(ref.revision, latest_p.revision)
 

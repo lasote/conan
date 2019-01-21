@@ -13,8 +13,9 @@ from conans.client.cmd.create import create
 from conans.client.cmd.download import download
 from conans.client.cmd.export import cmd_export, export_alias, export_recipe, export_source
 from conans.client.cmd.export_pkg import export_pkg
-from conans.client.cmd.profile import cmd_profile_create, cmd_profile_delete_key, cmd_profile_get, \
-    cmd_profile_list, cmd_profile_update
+from conans.client.cmd.profile import (cmd_profile_create, cmd_profile_delete_key, cmd_profile_get,
+                                       cmd_profile_list, cmd_profile_update)
+from conans.client.cmd.revisions import get_local_recipe_revision, get_local_package_revision
 from conans.client.cmd.search import Search
 from conans.client.cmd.test import PackageTester
 from conans.client.cmd.uploader import CmdUpload
@@ -49,7 +50,7 @@ from conans.model.graph_info import GraphInfo, GRAPH_INFO_FILE
 from conans.model.ref import ConanFileReference, PackageReference, check_valid_ref
 from conans.model.version import Version
 from conans.model.workspace import Workspace
-from conans.paths import BUILD_INFO, CONANINFO, get_conan_user_home, CONAN_PACKAGE_LAYOUT_FILE
+from conans.paths import BUILD_INFO, CONANINFO, get_conan_user_home
 from conans.tools import set_global_instances
 from conans.unicode import get_cwd
 from conans.util.env_reader import get_env
@@ -928,6 +929,36 @@ class ConanAPIV1(object):
     @api_method
     def get_remote_by_name(self, remote_name):
         return self._cache.registry.remotes.get(remote_name)
+
+    @api_method
+    def get_recipe_revisions(self, reference, remote_name=None):
+        ref = ConanFileReference.loads(str(reference))
+        if ref.revision:
+            raise ConanException("Cannot list the revisions of a specific revision")
+
+        if not remote_name:
+            rev, tm = get_local_recipe_revision(ref, self._cache)
+            return {"reference": ref.full_repr(),
+                    "revisions": [{"revision": rev, "time": tm}]}
+        else:
+            remote = self.get_remote_by_name(remote_name)
+            return self._remote_manager.get_recipe_revisions(ref, remote=remote)
+
+    @api_method
+    def get_package_revisions(self, reference, remote_name=None):
+        pref = PackageReference.loads(str(reference), validate=True)
+        if not pref.ref.revision:
+            raise ConanException("Specify a recipe reference with revision")
+        if pref.revision:
+            raise ConanException("Cannot list the revisions of a specific package revision")
+
+        if not remote_name:
+            rev, tm = get_local_package_revision(pref, self._cache)
+            return {"reference": pref.full_repr(), "revisions": [{"revision": rev, "time": tm}]}
+
+        else:
+            remote = self.get_remote_by_name(remote_name)
+            return self._remote_manager.get_package_revisions(pref, remote=remote)
 
     @api_method
     def link(self, target_path, target_reference, cwd):

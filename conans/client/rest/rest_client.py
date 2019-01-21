@@ -3,6 +3,7 @@ from collections import defaultdict
 from conans import CHECKSUM_DEPLOY, REVISIONS
 from conans.client.rest.rest_client_v1 import RestV1Methods
 from conans.client.rest.rest_client_v2 import RestV2Methods
+from conans.errors import ConanException
 from conans.util.env_reader import get_env
 
 
@@ -93,3 +94,9 @@ class RestApiClient(object):
 
     def server_info(self):
         return self._get_api().server_info()
+
+    def get_recipe_revisions(self, ref):
+        return self._get_api().get_recipe_revisions(ref)
+
+    def get_package_revisions(self, pref):
+        return self._get_api().get_package_revisions(pref)

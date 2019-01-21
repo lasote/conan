@@ -305,3 +305,9 @@ class RestV1Methods(RestCommonMethods):
         payload = {"package_ids": package_ids}
         url = self.conans_router.remove_packages(ref)
         return self._post_json(url, payload)
+
+    def get_recipe_revisions(self, ref):
+        raise ConanException("The remote doesn't support revisions")
+
+    def get_package_revisions(self, pref):
+        raise ConanException("The remote doesn't support revisions")
